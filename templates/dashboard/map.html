@@ -1,0 +1,130 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="sw">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ramani ya Mgodi</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{background:#fdfefe;font-family:'Segoe UI',Arial,sans-serif;padding:20px}
+  .header{display:flex;justify-content:space-between;align-items:center;margin-bottom:20px}
+  h1{font-size:18px;color:#1a3a2a;font-weight:600}
+  .back-btn{background:#1a3a2a;color:#fff;padding:7px 16px;border-radius:8px;text-decoration:none;font-size:13px}
+  .map-container{background:#e8f5e9;border-radius:16px;border:2px solid #4caf50;padding:20px;position:relative;min-height:500px;overflow:hidden}
+  .mine-title{font-size:13px;color:#2e7d32;font-weight:600;margin-bottom:16px;text-align:center}
+  .zone-marker{position:absolute;cursor:pointer;transition:transform 0.2s}
+  .zone-marker:hover{transform:scale(1.1)}
+  .zone-circle{width:70px;height:70px;border-radius:50%;display:flex;align-items:center;justify-content:center;flex-direction:column;border:3px solid #fff;font-weight:700}
+  .zone-circle.safe{background:#4caf50}
+  .zone-circle.warning{background:#f57c00}
+  .zone-circle.critical{background:#e53935;animation:blink 1s infinite}
+  @keyframes blink{0%,100%{opacity:1}50%{opacity:0.6}}
+  .zone-circle .zname{font-size:10px;color:#fff;text-align:center;line-height:1.2}
+  .zone-circle .zdepth{font-size:9px;color:rgba(255,255,255,0.8)}
+  .zone-line{position:absolute;background:#4caf5055;height:2px;transform-origin:left center}
+  .tooltip{display:none;position:absolute;background:#1a3a2a;color:#fff;padding:10px 14px;border-radius:10px;font-size:12px;z-index:100;min-width:180px;pointer-events:none}
+  .tooltip.show{display:block}
+  .tooltip-title{font-weight:600;margin-bottom:6px;font-size:13px}
+  .tooltip-row{display:flex;justify-content:space-between;gap:16px;margin-bottom:3px}
+  .tooltip-row span:last-child{font-weight:600}
+  .t-safe{color:#4caf50}
+  .t-warn{color:#f57c00}
+  .t-crit{color:#e53935}
+  .legend{display:flex;gap:16px;margin-top:16px;justify-content:center}
+  .leg-item{display:flex;align-items:center;gap:6px;font-size:12px;color:#555}
+  .leg-dot{width:12px;height:12px;border-radius:50%}
+  .stats-bar{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:16px}
+  .stat{background:#fff;border-radius:10px;padding:10px 14px;text-align:center;border:1px solid #ddd}
+  .stat .sv{font-size:22px;font-weight:700;color:#1a3a2a}
+  .stat .sl{font-size:11px;color:#777}
+</style>
+</head>
+<body>
+<div class="header">
+  <h1>Ramani ya Mgodi — Hali ya Maeneo</h1>
+  <a href="/" class="back-btn">← Dashboard</a>
+</div>
+
+<div class="stats-bar">
+  <div class="stat">
+    <div class="sv" style="color:#4caf50">{{ safe_count }}</div>
+    <div class="sl">Maeneo Salama</div>
+  </div>
+  <div class="stat">
+    <div class="sv" style="color:#f57c00">{{ warn_count }}</div>
+    <div class="sl">Maeneo ya Onyo</div>
+  </div>
+  <div class="stat">
+    <div class="sv" style="color:#e53935">{{ critical_count }}</div>
+    <div class="sl">Maeneo ya Hatari</div>
+  </div>
+</div>
+
+<div class="map-container" id="map">
+  <div class="mine-title">MCHORO WA MGODI — MTAZAMO WA JUU</div>
+
+  <!-- Tooltip -->
+  <div class="tooltip" id="tooltip">
+    <div class="tooltip-title" id="tt-name"></div>
+    <div class="tooltip-row"><span>Methane:</span><span id="tt-methane"></span></div>
+    <div class="tooltip-row"><span>Joto:</span><span id="tt-temp"></span></div>
+    <div class="tooltip-row"><span>Shinikizo:</span><span id="tt-pressure"></span></div>
+    <div class="tooltip-row"><span>Kina:</span><span id="tt-depth"></span></div>
+    <div class="tooltip-row"><span>Hali:</span><span id="tt-status"></span></div>
+  </div>
+
+  {% for item in map_data %}
+  <div class="zone-marker"
+       style="left:{{ item.x }}%;top:{{ item.y }}%;"
+       onmouseenter="showTooltip(event, '{{ item.zone.name }}', {{ item.reading.methane_level }}, {{ item.reading.temperature }}, {{ item.reading.pressure }}, {{ item.zone.depth }}, '{{ item.reading.status }}')"
+       onmouseleave="hideTooltip()">
+    <div class="zone-circle {{ item.reading.status }}">
+      <span class="zname">{{ item.zone.name }}</span>
+      <span class="zdepth">{{ item.zone.depth }}m</span>
+    </div>
+  </div>
+  {% endfor %}
+
+</div>
+
+<div class="legend">
+  <div class="leg-item"><div class="leg-dot" style="background:#4caf50"></div>Salama</div>
+  <div class="leg-item"><div class="leg-dot" style="background:#f57c00"></div>Onyo</div>
+  <div class="leg-item"><div class="leg-dot" style="background:#e53935"></div>Hatari</div>
+</div>
+
+<script>
+function showTooltip(e, name, methane, temp, pressure, depth, status) {
+  var tt = document.getElementById('tooltip');
+  var colors = {safe:'#4caf50', warning:'#f57c00', critical:'#e53935'};
+  var labels = {safe:'Salama', warning:'Onyo', critical:'Hatari'};
+  document.getElementById('tt-name').textContent = name;
+  document.getElementById('tt-methane').textContent = methane.toFixed(2) + '%';
+  document.getElementById('tt-methane').style.color = methane >= 5.0 ? '#e53935' : methane >= 3.5 ? '#f57c00' : '#4caf50';
+  document.getElementById('tt-temp').textContent = temp.toFixed(1) + '°C';
+  document.getElementById('tt-temp').style.color = temp >= 60 ? '#e53935' : temp >= 45 ? '#f57c00' : '#4caf50';
+  document.getElementById('tt-pressure').textContent = pressure.toFixed(1) + ' bar';
+  document.getElementById('tt-depth').textContent = depth + 'm';
+  document.getElementById('tt-status').textContent = labels[status] || status;
+  document.getElementById('tt-status').style.color = colors[status] || '#333';
+
+  var map = document.getElementById('map');
+  var rect = map.getBoundingClientRect();
+  var x = e.clientX - rect.left + 10;
+  var y = e.clientY - rect.top + 10;
+  if (x + 200 > rect.width) x -= 200;
+  tt.style.left = x + 'px';
+  tt.style.top = y + 'px';
+  tt.className = 'tooltip show';
+}
+
+function hideTooltip() {
+  document.getElementById('tooltip').className = 'tooltip';
+}
+
+// Auto refresh kila sekunde 10
+setTimeout(function(){ location.reload(); }, 10000);
+</script>
+</body>
+</html>

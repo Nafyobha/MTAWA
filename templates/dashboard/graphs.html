@@ -1,0 +1,86 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="sw">
+<head>
+<meta charset="UTF-8">
+<title>Grafu — Mfumo wa Usalama</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.0/chart.umd.min.js"></script>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: #fdfefe; font-family: 'Segoe UI', Arial, sans-serif; padding: 20px; }
+  h2 { font-size: 18px; color: #1a3a2a; margin-bottom: 16px; }
+  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+  .chart-card { background: #fff; border: 1px solid #ddd; border-radius: 12px; padding: 16px; }
+  .back-btn { display: inline-block; margin-bottom: 16px; padding: 8px 16px;
+              background: #1a73e8; color: #fff; border-radius: 8px;
+              text-decoration: none; font-size: 13px; }
+</style>
+</head>
+<body>
+  <a href="/" class="back-btn">← Rudi Dashboard</a>
+  <span id="last-updated" style="float:right;font-size:12px;color:#888;margin-bottom:16px;display:block;text-align:right;"></span>
+  <h2>Historia ya Sensor Readings — Siku 7 Zilizopita</h2>
+  <div class="grid">
+    <div class="chart-card">
+      <h3 style="font-size:14px;color:#555;margin-bottom:12px;">Methane (%)</h3>
+      <canvas id="methane-chart"></canvas>
+    </div>
+    <div class="chart-card">
+      <h3 style="font-size:14px;color:#555;margin-bottom:12px;">Joto (°C)</h3>
+      <canvas id="temp-chart"></canvas>
+    </div>
+    <div class="chart-card">
+      <h3 style="font-size:14px;color:#555;margin-bottom:12px;">Shinikizo (bar)</h3>
+      <canvas id="pressure-chart"></canvas>
+    </div>
+    <div class="chart-card">
+      <h3 style="font-size:14px;color:#555;margin-bottom:12px;">Tahadhari kwa Siku</h3>
+      <canvas id="alerts-chart"></canvas>
+    </div>
+  </div>
+
+<script>
+  var labels = {{ labels|safe }};
+  var methane_data = {{ methane_data|safe }};
+  var temp_data = {{ temp_data|safe }};
+  var pressure_data = {{ pressure_data|safe }};
+  var alerts_data = {{ alerts_data|safe }};
+
+  function makeChart(id, label, data, color) {
+    new Chart(document.getElementById(id), {
+      type: 'line',
+      data: {
+        labels: labels,
+        datasets: [{
+          label: label,
+          data: data,
+          borderColor: color,
+          backgroundColor: color + '22',
+          tension: 0.4,
+          fill: true,
+          pointRadius: 3,
+        }]
+      },
+      options: {
+        responsive: true,
+        plugins: { legend: { display: false } },
+        scales: { y: { beginAtZero: true } }
+      }
+    });
+  }
+
+  makeChart('methane-chart',  'Methane %',    methane_data,  '#e53935');
+  makeChart('temp-chart',     'Joto °C',      temp_data,     '#f57c00');
+  makeChart('pressure-chart', 'Shinikizo bar', pressure_data, '#1a73e8');
+  makeChart('alerts-chart',   'Tahadhari',    alerts_data,   '#6a1b9a');
+
+  // Onyesha wakati wa mwisho kusasishwa
+  var now = new Date();
+  var timeStr = now.toLocaleDateString('sw') + ' ' + now.toLocaleTimeString('sw');
+  document.getElementById('last-updated').textContent = 'Ilisasishwa: ' + timeStr;
+
+  // Refresh kila dakika 1 kupata data mpya
+  setTimeout(function(){ location.reload(); }, 60000);
+</script>
+</body>
+</html>

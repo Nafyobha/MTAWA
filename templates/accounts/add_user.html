@@ -1,0 +1,504 @@
+<!DOCTYPE html>
+<html lang="sw">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ongeza Mtumiaji — Mfumo wa Usalama</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Segoe UI', Arial, sans-serif;
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: linear-gradient(135deg, #0f2027, #203a43, #2c5364);
+    padding: 20px;
+  }
+
+  .wrapper {
+    display: grid;
+    grid-template-columns: 1fr 1.2fr;
+    max-width: 860px;
+    width: 100%;
+    border-radius: 20px;
+    overflow: hidden;
+    box-shadow: 0 25px 60px rgba(0,0,0,0.4);
+  }
+
+  /* LEFT PANEL */
+  .left {
+    background: linear-gradient(160deg, #1a3a2a, #2d6b4a);
+    padding: 40px 32px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    position: relative;
+    overflow: hidden;
+  }
+  .left::before {
+    content: '';
+    position: absolute;
+    top: -60px; right: -60px;
+    width: 200px; height: 200px;
+    border-radius: 50%;
+    background: rgba(255,255,255,0.05);
+  }
+  .left::after {
+    content: '';
+    position: absolute;
+    bottom: -80px; left: -40px;
+    width: 250px; height: 250px;
+    border-radius: 50%;
+    background: rgba(255,255,255,0.04);
+  }
+  .left-icon {
+    width: 60px; height: 60px;
+    background: rgba(255,255,255,0.15);
+    border-radius: 16px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 28px;
+    margin-bottom: 24px;
+    backdrop-filter: blur(10px);
+  }
+  .left h2 {
+    font-size: 22px;
+    font-weight: 700;
+    color: #fff;
+    margin-bottom: 10px;
+    line-height: 1.3;
+  }
+  .left p {
+    font-size: 13px;
+    color: rgba(255,255,255,0.65);
+    line-height: 1.7;
+    margin-bottom: 28px;
+  }
+  .role-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .role-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 14px;
+    background: rgba(255,255,255,0.08);
+    border-radius: 10px;
+    backdrop-filter: blur(5px);
+    border: 1px solid rgba(255,255,255,0.1);
+  }
+  .role-dot {
+    width: 8px; height: 8px;
+    border-radius: 50%;
+    flex-shrink: 0;
+  }
+  .role-item span {
+    font-size: 12px;
+    color: rgba(255,255,255,0.85);
+    font-weight: 500;
+  }
+  .role-item small {
+    font-size: 11px;
+    color: rgba(255,255,255,0.5);
+    display: block;
+    margin-top: 1px;
+  }
+
+  /* RIGHT PANEL */
+  .right {
+    background: #ffffff;
+    padding: 40px 36px;
+  }
+  .right-header {
+    margin-bottom: 28px;
+  }
+  .right-header h1 {
+    font-size: 22px;
+    font-weight: 700;
+    color: #1a3a2a;
+    margin-bottom: 4px;
+  }
+  .right-header p {
+    font-size: 13px;
+    color: #888;
+  }
+
+  /* FORM */
+  .form-group {
+    margin-bottom: 16px;
+    position: relative;
+  }
+  .form-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px;
+  }
+  label {
+    display: block;
+    font-size: 11px;
+    font-weight: 600;
+    color: #555;
+    margin-bottom: 6px;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+  }
+  .input-wrap {
+    position: relative;
+  }
+  .input-icon {
+    position: absolute;
+    left: 12px;
+    top: 50%;
+    transform: translateY(-50%);
+    font-size: 15px;
+    color: #aaa;
+    pointer-events: none;
+  }
+  input, select {
+    width: 100%;
+    padding: 11px 12px 11px 38px;
+    border: 1.5px solid #e8e8e8;
+    border-radius: 10px;
+    font-size: 13px;
+    color: #333;
+    background: #fafafa;
+    transition: all 0.2s;
+    outline: none;
+    font-family: 'Segoe UI', Arial, sans-serif;
+  }
+  input:focus, select:focus {
+    border-color: #2d6b4a;
+    background: #fff;
+    box-shadow: 0 0 0 3px rgba(45,107,74,0.1);
+  }
+  input::placeholder { color: #bbb; }
+
+  /* ROLE SELECT */
+  .role-select-wrap { position: relative; }
+  .role-select-wrap select {
+    appearance: none;
+    cursor: pointer;
+  }
+  .role-arrow {
+    position: absolute;
+    right: 12px;
+    top: 50%;
+    transform: translateY(-50%);
+    pointer-events: none;
+    color: #aaa;
+    font-size: 12px;
+  }
+
+  /* ROLE BADGES */
+  .role-preview {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+    margin-top: 8px;
+  }
+  .rbadge {
+    padding: 3px 10px;
+    border-radius: 20px;
+    font-size: 10px;
+    font-weight: 600;
+    cursor: pointer;
+    border: 1.5px solid transparent;
+    transition: all 0.2s;
+  }
+  .rbadge.admin   { background: #e8f0fe; color: #1a73e8; border-color: #1a73e8; }
+  .rbadge.engineer{ background: #e8f5e9; color: #2e7d32; border-color: #4caf50; }
+  .rbadge.operator{ background: #fff3e0; color: #e65100; border-color: #f57c00; }
+  .rbadge.viewer  { background: #f3e5f5; color: #6a1b9a; border-color: #9c27b0; }
+
+  /* DIVIDER */
+  .divider {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin: 18px 0;
+  }
+  .divider::before, .divider::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: #eee;
+  }
+  .divider span {
+    font-size: 11px;
+    color: #bbb;
+    white-space: nowrap;
+  }
+
+  /* BUTTONS */
+  .btn-row {
+    display: flex;
+    gap: 10px;
+    margin-top: 24px;
+  }
+  .btn {
+    flex: 1;
+    padding: 12px;
+    border-radius: 10px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    border: none;
+    text-align: center;
+    text-decoration: none;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    transition: all 0.2s;
+  }
+  .btn-back {
+    background: #f5f5f5;
+    color: #555;
+    border: 1.5px solid #e0e0e0;
+  }
+  .btn-back:hover { background: #eee; }
+  .btn-submit {
+    background: linear-gradient(135deg, #1a3a2a, #2d6b4a);
+    color: #fff;
+    box-shadow: 0 4px 15px rgba(45,107,74,0.3);
+  }
+  .btn-submit:hover {
+    box-shadow: 0 6px 20px rgba(45,107,74,0.4);
+    transform: translateY(-1px);
+  }
+
+  /* MESSAGES */
+  .msg-error {
+    background: #ffebee;
+    border: 1.5px solid #e53935;
+    color: #b71c1c;
+    padding: 10px 14px;
+    border-radius: 10px;
+    margin-bottom: 16px;
+    font-size: 12px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .msg-success {
+    background: #e8f5e9;
+    border: 1.5px solid #4caf50;
+    color: #1b5e20;
+    padding: 10px 14px;
+    border-radius: 10px;
+    margin-bottom: 16px;
+    font-size: 12px;
+  }
+
+  /* STRENGTH INDICATOR */
+  .strength-bar {
+    height: 3px;
+    border-radius: 2px;
+    margin-top: 6px;
+    background: #eee;
+    overflow: hidden;
+  }
+  .strength-fill {
+    height: 100%;
+    border-radius: 2px;
+    transition: width 0.3s, background 0.3s;
+    width: 0%;
+  }
+  .strength-text {
+    font-size: 10px;
+    color: #aaa;
+    margin-top: 3px;
+  }
+
+  /* RESPONSIVE */
+  @media (max-width: 640px) {
+    .wrapper { grid-template-columns: 1fr; }
+    .left { display: none; }
+    .form-row { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<div class="wrapper">
+
+  <!-- LEFT PANEL -->
+  <div class="left">
+    <div class="left-icon">👷</div>
+    <h2>Ongeza Mwanachama wa Timu</h2>
+    <p>Kila mtumiaji anapewa wajibu maalum kulingana na kazi yake kwenye mfumo wa usalama.</p>
+
+    <div class="role-list">
+      <div class="role-item">
+        <div class="role-dot" style="background:#1a73e8"></div>
+        <div>
+          <span>Mkurugenzi</span>
+          <small>Ruhusa zote — simamia mfumo wote</small>
+        </div>
+      </div>
+      <div class="role-item">
+        <div class="role-dot" style="background:#4caf50"></div>
+        <div>
+          <span>Mhandisi</span>
+          <small>Angalia sensors na ripoti</small>
+        </div>
+      </div>
+      <div class="role-item">
+        <div class="role-dot" style="background:#f57c00"></div>
+        <div>
+          <span>Msimamizi wa Eneo</span>
+          <small>Jibu tahadhari na arifa</small>
+        </div>
+      </div>
+      <div class="role-item">
+        <div class="role-dot" style="background:#9c27b0"></div>
+        <div>
+          <span>Mtazamaji</span>
+          <small>Angalia tu — hakuna mabadiliko</small>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- RIGHT PANEL -->
+  <div class="right">
+    <div class="right-header">
+      <h1>Mtumiaji Mpya</h1>
+      <p>Jaza fomu hapa chini kuongeza mwanachama</p>
+    </div>
+
+    {% if messages %}
+      {% for message in messages %}
+        <div class="msg-{{ message.tags }}">
+          {% if message.tags == 'error' %}⚠️{% else %}✅{% endif %}
+          {{ message }}
+        </div>
+      {% endfor %}
+    {% endif %}
+
+    <form method="post" id="add-form">
+      {% csrf_token %}
+
+      <div class="form-row">
+        <div class="form-group">
+          <label>Jina la Mtumiaji</label>
+          <div class="input-wrap">
+            <span class="input-icon">👤</span>
+            <input type="text" name="username" required placeholder="jina_la_mtumiaji" autocomplete="off">
+          </div>
+        </div>
+        <div class="form-group">
+          <label>Barua Pepe</label>
+          <div class="input-wrap">
+            <span class="input-icon">✉️</span>
+            <input type="email" name="email" placeholder="mtumiaji@mgodi.co.tz">
+          </div>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label>Nywila</label>
+        <div class="input-wrap">
+          <span class="input-icon">🔒</span>
+          <input type="password" name="password" id="password-input" required placeholder="Nywila imara angalau herufi 8" oninput="checkStrength(this.value)">
+        </div>
+        <div class="strength-bar"><div class="strength-fill" id="strength-fill"></div></div>
+        <div class="strength-text" id="strength-text">Andika nywila...</div>
+      </div>
+
+      <div class="form-group">
+        <label>Nambari ya Simu</label>
+        <div class="input-wrap">
+          <span class="input-icon">📱</span>
+          <input type="text" name="phone" placeholder="+255 700 000 000">
+        </div>
+      </div>
+
+      <div class="divider"><span>Chagua Wajibu</span></div>
+
+      <div class="form-group">
+        <label>Wajibu wa Mtumiaji</label>
+        <div class="role-select-wrap">
+          <div class="input-wrap">
+            <span class="input-icon">🏷️</span>
+            <select name="role" id="role-select" onchange="updateRoleBadge(this.value)">
+              <option value="admin">Mkurugenzi — Ruhusa Zote</option>
+              <option value="engineer">Mhandisi — Angalia Sensors</option>
+              <option value="operator" selected>Msimamizi wa Eneo — Jibu Tahadhari</option>
+              <option value="viewer">Mtazamaji — Angalia Tu</option>
+            </select>
+          </div>
+          <span class="role-arrow">▼</span>
+        </div>
+        <div class="role-preview">
+          <span class="rbadge admin" onclick="setRole('admin')">Mkurugenzi</span>
+          <span class="rbadge engineer" onclick="setRole('engineer')">Mhandisi</span>
+          <span class="rbadge operator" onclick="setRole('operator')" style="opacity:1;transform:scale(1.05)">Msimamizi</span>
+          <span class="rbadge viewer" onclick="setRole('viewer')">Mtazamaji</span>
+        </div>
+      </div>
+
+      <div class="btn-row">
+        <a href="/users/" class="btn btn-back">← Rudi</a>
+        <button type="submit" class="btn btn-submit">Ongeza Mtumiaji ✓</button>
+      </div>
+    </form>
+  </div>
+
+</div>
+
+<script>
+function checkStrength(password) {
+  var fill = document.getElementById('strength-fill');
+  var text = document.getElementById('strength-text');
+  var strength = 0;
+  if (password.length >= 8) strength++;
+  if (password.match(/[A-Z]/)) strength++;
+  if (password.match(/[0-9]/)) strength++;
+  if (password.match(/[^A-Za-z0-9]/)) strength++;
+
+  var colors = ['#e53935', '#f57c00', '#ffc107', '#4caf50'];
+  var labels = ['Dhaifu sana', 'Dhaifu', 'Nzuri', 'Imara sana'];
+  var widths = ['25%', '50%', '75%', '100%'];
+
+  if (password.length === 0) {
+    fill.style.width = '0%';
+    text.textContent = 'Andika nywila...';
+    text.style.color = '#aaa';
+    return;
+  }
+
+  var idx = Math.min(strength - 1, 3);
+  if (idx < 0) idx = 0;
+  fill.style.width = widths[idx];
+  fill.style.background = colors[idx];
+  text.textContent = labels[idx];
+  text.style.color = colors[idx];
+}
+
+function setRole(role) {
+  document.getElementById('role-select').value = role;
+  updateRoleBadge(role);
+}
+
+function updateRoleBadge(role) {
+  document.querySelectorAll('.rbadge').forEach(function(b) {
+    b.style.opacity = '0.5';
+    b.style.transform = 'scale(1)';
+  });
+  var active = document.querySelector('.rbadge.' + role);
+  if (active) {
+    active.style.opacity = '1';
+    active.style.transform = 'scale(1.08)';
+  }
+}
+
+// Initialize
+updateRoleBadge('operator');
+</script>
+
+</body>
+</html>
